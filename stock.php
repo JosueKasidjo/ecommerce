@@ -212,10 +212,10 @@ if ($filtreSucc > 0) {
 
     <?php include __DIR__ . '/_aside.php'; ?>
 
-    <main class="min-w-0 flex-1 md:ml-64">
+    <main class="min-w-0 flex-1 md:ml-64 md:flex md:h-screen md:flex-col md:overflow-hidden">
 
         <!-- En-tête -->
-        <header class="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-white/95 px-5 py-4 backdrop-blur sm:px-8">
+        <header class="sticky top-0 z-20 flex shrink-0 items-center justify-between border-b border-slate-200 bg-white/95 px-5 py-4 backdrop-blur sm:px-8">
             <div>
                 <p class="text-xs font-medium text-slate-400">Administration / Stock</p>
                 <h1 class="mt-1 text-xl font-extrabold text-slate-900 sm:text-2xl">Gestion de stock</h1>
@@ -229,7 +229,7 @@ if ($filtreSucc > 0) {
             </div>
         </header>
 
-        <div class="p-5 sm:p-8">
+        <div class="p-5 sm:p-8 md:flex md:min-h-0 md:flex-1 md:flex-col">
 
             <?php if ($erreur !== ''): ?>
                 <div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"><?= h($erreur) ?></div>
@@ -239,11 +239,13 @@ if ($filtreSucc > 0) {
             <?php endif; ?>
 
             <!-- Cartes résumé -->
-            <section class="mb-7 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <section class="mb-7 grid grid-cols-1 gap-4 sm:grid-cols-3 md:shrink-0">
                 <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
                     <div class="flex items-center justify-between">
                         <span class="text-sm font-medium text-slate-500">Unités en stock</span>
-                        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-green-100 text-xl text-green-700">▣</span>
+                        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-green-100 text-green-700">
+                            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12v9"/></svg>
+                        </span>
                     </div>
                     <p class="mt-4 text-3xl font-extrabold text-slate-900"><?= number_format($totalUnites, 0, ',', ' ') ?></p>
                     <p class="mt-1 text-xs text-slate-400"><?= h($nomVue) ?></p>
@@ -251,7 +253,9 @@ if ($filtreSucc > 0) {
                 <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
                     <div class="flex items-center justify-between">
                         <span class="text-sm font-medium text-slate-500">Alertes</span>
-                        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 text-xl text-amber-700">⚠</span>
+                        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+                            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 2.8 19a1.4 1.4 0 0 0 1.2 2.1h16a1.4 1.4 0 0 0 1.2-2.1L12 3Z"/><path d="M12 9v4m0 3h.01"/></svg>
+                        </span>
                     </div>
                     <p class="mt-4 text-3xl font-extrabold text-amber-600"><?= $alertes ?></p>
                     <p class="mt-1 text-xs text-slate-400">Produits sous le seuil</p>
@@ -259,7 +263,9 @@ if ($filtreSucc > 0) {
                 <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
                     <div class="flex items-center justify-between">
                         <span class="text-sm font-medium text-slate-500">Produits listés</span>
-                        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-100 text-xl text-blue-700">□</span>
+                        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
+                            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
+                        </span>
                     </div>
                     <p class="mt-4 text-3xl font-extrabold text-slate-900"><?= $totalProduits ?></p>
                     <p class="mt-1 text-xs text-slate-400"><?= $recherche ? 'Filtré par "' . h($recherche) . '"' : 'Tous les produits' ?></p>
@@ -267,7 +273,7 @@ if ($filtreSucc > 0) {
             </section>
 
             <!-- Barre de filtre -->
-            <section class="mb-6 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+            <section class="mb-6 shrink-0 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
                 <form method="GET" class="grid grid-cols-1 gap-3 sm:grid-cols-4">
                     <div class="sm:col-span-2">
                         <label class="mb-1 block text-xs font-semibold text-slate-500">Recherche</label>
@@ -295,8 +301,8 @@ if ($filtreSucc > 0) {
             </section>
 
             <!-- Tableau stock -->
-            <section class="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
-                <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+            <section class="flex flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm md:min-h-0 md:flex-1">
+                <div class="flex shrink-0 items-center justify-between border-b border-slate-100 px-5 py-4">
                     <div>
                         <h3 class="font-bold text-slate-900"><?= h($nomVue) ?></h3>
                         <p class="mt-1 text-xs text-slate-400">Ajustez les quantités et les seuils d'alerte</p>
@@ -304,9 +310,9 @@ if ($filtreSucc > 0) {
                     <span class="rounded-lg bg-green-50 px-3 py-1.5 text-xs font-semibold text-green-700"><?= $totalProduits ?> produit(s)</span>
                 </div>
 
-                <div class="overflow-x-auto">
+                <div class="overflow-auto md:min-h-0 md:flex-1">
                     <table class="w-full min-w-[900px] text-left text-sm">
-                        <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                        <thead class="sticky top-0 z-10 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                             <tr>
                                 <th class="px-5 py-3 font-semibold">Produit</th>
                                 <th class="px-5 py-3 font-semibold">Quantité</th>
@@ -320,7 +326,9 @@ if ($filtreSucc > 0) {
                         <?php if (empty($lignes)): ?>
                             <tr>
                                 <td colspan="<?= $filtreSucc === 0 && !$accesRestreint ? 6 : 5 ?>" class="px-5 py-12 text-center">
-                                    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-50 text-xl text-green-700">▣</div>
+                                    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-50 text-green-700">
+                                        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12v9"/></svg>
+                                    </div>
                                     <p class="mt-3 text-sm font-semibold text-slate-700">Aucun produit trouvé</p>
                                     <p class="mt-1 text-xs text-slate-400">Modifiez votre recherche ou changez de vue.</p>
                                 </td>
@@ -344,7 +352,9 @@ if ($filtreSucc > 0) {
                                         <input type="hidden" name="succursale_id" value="<?= (int)$l['succursale_id'] ?>">
                                         <input type="number" name="seuil" value="<?= (int)$l['seuil_alerte'] ?>" min="0"
                                                class="w-16 rounded-lg border border-slate-200 px-2 py-1.5 text-xs">
-                                        <button class="rounded-lg bg-green-50 px-2 py-1.5 text-xs font-bold text-green-700 hover:bg-green-100" title="Enregistrer le seuil">✓</button>
+                                        <button class="rounded-lg bg-green-50 p-1.5 text-green-700 hover:bg-green-100" title="Enregistrer le seuil">
+                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                                        </button>
                                     </form>
                                 </td>
                                 <td class="px-5 py-4">
@@ -387,7 +397,7 @@ if ($filtreSucc > 0) {
                     $paramsPage = ['q' => $recherche, 'succursale' => $filtreSucc];
                     $basePage = 'stock.php?' . http_build_query(array_filter($paramsPage, fn($v) => $v !== '' && $v !== 0));
                     ?>
-                    <div class="flex items-center justify-between border-t border-slate-100 px-5 py-4">
+                    <div class="flex shrink-0 items-center justify-between border-t border-slate-100 px-5 py-4">
                         <p class="text-xs text-slate-500">
                             Page <?= $page ?> sur <?= $nombrePages ?> · <?= $totalProduits ?> produit(s)
                         </p>
@@ -411,7 +421,9 @@ if ($filtreSucc > 0) {
     <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
         <div class="flex items-center justify-between mb-4">
             <h3 class="text-lg font-bold text-slate-900">Ajuster le stock</h3>
-            <button onclick="fermerAjust()" class="rounded-lg p-2 text-slate-400 hover:bg-slate-100">✕</button>
+            <button onclick="fermerAjust()" class="rounded-lg p-2 text-slate-400 hover:bg-slate-100" aria-label="Fermer">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+            </button>
         </div>
         <p class="mb-4 text-sm text-slate-500">Produit : <span id="nomProduitAjust" class="font-semibold text-slate-800"></span></p>
         <form method="POST" class="space-y-4">
