@@ -141,8 +141,8 @@ try {
 <div class="min-h-screen md:flex">
     <?php include __DIR__ . '/_aside.php'; ?>
 
-    <main class="min-w-0 flex-1 md:ml-64">
-        <header class="flex flex-col gap-3 border-b border-slate-200 bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+    <main class="min-w-0 flex-1 md:ml-64 md:flex md:h-screen md:flex-col md:overflow-hidden">
+        <header class="flex shrink-0 flex-col gap-3 border-b border-slate-200 bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
             <div><p class="text-sm text-slate-500">Administration / Stock / Historique</p><h1 class="text-2xl font-bold text-slate-900">Mouvements du stock</h1></div>
             <div class="flex items-center gap-3">
                 <div class="hidden text-right sm:block"><p class="text-sm font-semibold"><?= h($nomUtilisateur) ?></p><p class="text-xs text-slate-500"><?= h($roleUtilisateur) ?></p></div>
@@ -151,20 +151,20 @@ try {
             </div>
         </header>
 
-        <div class="p-5 sm:p-8">
+        <div class="p-5 sm:p-8 md:flex md:min-h-0 md:flex-1 md:flex-col">
             <?php if ($erreur !== ""): ?>
                 <div class="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"><?= h($erreur) ?></div>
             <?php endif; ?>
 
-            <div class="mb-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="mb-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4 md:shrink-0">
                 <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div class="flex items-center justify-between"><p class="text-sm text-slate-500">Mouvements trouvés</p><span class="rounded-xl bg-green-100 p-3 text-green-700"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 7h13l-3-3M17 17H4l3 3"/><path d="M20 7a8 8 0 0 1-2.2 5.5M4 17a8 8 0 0 1 2.2-5.5"/></svg></span></div><p class="mt-3 text-3xl font-bold"><?= nombre($totalMouvements) ?></p><p class="mt-1 text-xs text-slate-400">Selon les filtres appliqués</p></div>
                 <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div class="flex items-center justify-between"><p class="text-sm text-slate-500">Quantités entrées</p><span class="rounded-xl bg-green-100 p-3 text-green-700"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></span></div><p class="mt-3 text-3xl font-bold text-green-700"><?= nombre($totalEntrees) ?></p><p class="mt-1 text-xs text-slate-400">Total des unités ajoutées</p></div>
                 <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div class="flex items-center justify-between"><p class="text-sm text-slate-500">Quantités sorties</p><span class="rounded-xl bg-red-100 p-3 text-red-700"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14m6-6-6 6-6-6"/></svg></span></div><p class="mt-3 text-3xl font-bold text-red-600"><?= nombre($totalSorties) ?></p><p class="mt-1 text-xs text-slate-400">Total des unités retirées</p></div>
                 <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div class="flex items-center justify-between"><p class="text-sm text-slate-500">Ajustements</p><span class="rounded-xl bg-blue-100 p-3 text-blue-700"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.8 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.8-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.8-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.8 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></svg></span></div><p class="mt-3 text-3xl font-bold text-blue-700"><?= nombre($totalAjustements) ?></p><p class="mt-1 text-xs text-slate-400">Corrections de stock</p></div>
             </div>
 
-            <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <div class="flex flex-col gap-4 border-b border-slate-100 p-5">
+            <section class="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:min-h-0 md:flex-1">
+                <div class="flex shrink-0 flex-col gap-4 border-b border-slate-100 p-5">
                     <div><h2 class="text-lg font-bold">Historique des opérations</h2><p class="mt-1 text-sm text-slate-500">Recherchez et consultez les entrées, sorties et ajustements du stock.</p></div>
                     <form method="GET" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
                         <input type="search" name="q" value="<?= h($recherche) ?>" placeholder="Produit, motif, utilisateur..." class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-green-600 focus:outline-none">
@@ -183,14 +183,14 @@ try {
                     </form>
                 </div>
 
-                <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm text-slate-500">
+                <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm text-slate-500">
                     <span><?= nombre($totalMouvements) ?> mouvement(s) correspondant aux critères</span>
                     <a href="stock.php" class="font-semibold text-green-700 hover:text-green-900">← Retour à la gestion du stock</a>
                 </div>
 
-                <div class="overflow-x-auto">
+                <div class="overflow-auto md:min-h-0 md:flex-1">
                     <table class="w-full min-w-[850px] text-left text-sm">
-                        <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                        <thead class="sticky top-0 z-10 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                             <tr><th class="px-5 py-4">Date et heure</th><th class="px-5 py-4">Produit</th><th class="px-5 py-4">Type</th><th class="px-5 py-4">Quantité</th><th class="px-5 py-4">Motif</th><th class="px-5 py-4">Utilisateur</th></tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -217,7 +217,7 @@ try {
                     </table>
                 </div>
 
-                <div class="flex flex-col gap-3 border-t border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex shrink-0 flex-col gap-3 border-t border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <p class="text-sm text-slate-500">Page <?= (int)$page ?> sur <?= (int)($nombrePages ?? 1) ?> — <?= $parPage ?> lignes maximum par page</p>
                     <div class="flex items-center gap-2">
                         <?php
