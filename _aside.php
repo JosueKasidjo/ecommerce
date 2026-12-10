@@ -100,6 +100,11 @@ $classesLienNav = static function (string $fichier) use ($pageCourante): string 
             caisse
         </a>
         
+        <a href="rapports.php" class="<?= $classesLienNav('rapports.php') ?>" <?= $pageCourante === 'rapports.php' ? 'aria-current="page"' : '' ?>>
+            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8h15l-3-3M20 16H5l3 3"/><path d="M19 8v4M5 12v4"/></svg>
+            Rapports
+        </a>
+
         <a href="utilisateurs.php" class="<?= $classesLienNav('utilisateurs.php') ?>" <?= $pageCourante === 'utilisateurs.php' ? 'aria-current="page"' : '' ?>>
             <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5a6.5 6.5 0 0 1 13 0V20M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14a5 5 0 0 1 3.5 4.8V20"/></svg>
             utilisateurs

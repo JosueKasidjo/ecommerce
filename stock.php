@@ -349,7 +349,7 @@ if ($filtreSucc > 0) {
                                 </td>
                                 <td class="px-5 py-4">
                                     <?php if ($l['quantite'] <= $l['seuil_alerte']): ?>
-                                        <span class="rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700">⚠ Alerte</span>
+                                        <span class="rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700">Alerte</span>
                                     <?php else: ?>
                                         <span class="rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-700">OK</span>
                                     <?php endif; ?>

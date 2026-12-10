@@ -210,7 +210,6 @@ $parSucc = $pdo->query("
                 <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
                     <div class="flex items-center justify-between">
                         <span class="text-sm font-medium text-slate-500">Comptes actifs</span>
-                        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100 text-xl text-emerald-700">✓</span>
                     </div>
                     <p class="mt-4 text-3xl font-extrabold text-green-700"><?= number_format($totalActifs, 0, ',', ' ') ?></p>
                     <p class="mt-1 text-xs text-slate-400">Peuvent se connecter</p>

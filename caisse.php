@@ -23,8 +23,8 @@ $filtreSucc = (int)($_GET['succursale'] ?? $succDefaut);
 // ============================================================
 $stmtSession = $pdo->prepare("
     SELECT * FROM caisse_sessions
-    WHERE succursale_id = ? AND statut = 'Ouverte'
-    ORDER BY date_ouverture DESC LIMIT 1
+    WHERE succursale_id = ?
+    ORDER BY date_ouverture DESC, id DESC LIMIT 1
 ");
 $stmtSession->execute([$filtreSucc]);
 $sessionOuverte = $stmtSession->fetch() ?: null;
@@ -39,19 +39,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'ouvrir') {
         $succId = (int)($_POST['succursale_id'] ?? 0);
         $montant = max(0, (float)($_POST['montant_ouverture'] ?? 0));
-        if ($succId <= 0) {
+        if ($succId <= 0 || !in_array($succId, array_map('intval', array_column($succursales, 'id')), true)) {
             $erreur = "Sélectionnez un point de vente.";
         } else {
-            $chk = $pdo->prepare("SELECT id FROM caisse_sessions WHERE succursale_id=? AND statut='Ouverte' LIMIT 1");
-            $chk->execute([$succId]);
-            if ($chk->fetch()) {
+            $pdo->beginTransaction();
+            $stmtExistante = $pdo->prepare("
+                SELECT id, statut FROM caisse_sessions
+                WHERE succursale_id = ?
+                ORDER BY date_ouverture DESC, id DESC LIMIT 1
+                FOR UPDATE
+            ");
+            $stmtExistante->execute([$succId]);
+            $existante = $stmtExistante->fetch();
+
+            if ($existante && $existante['statut'] === 'Ouverte') {
+                $pdo->rollBack();
                 $erreur = "Une caisse est déjà ouverte pour ce point de vente.";
-            } else {
+            } elseif (!$existante) {
                 $pdo->prepare("
                     INSERT INTO caisse_sessions (succursale_id, utilisateur_id, montant_ouverture, statut)
                     VALUES (?, ?, ?, 'Ouverte')
                 ")->execute([$succId, $userId, $montant]);
-                $message = "Caisse ouverte avec un fond de " . formatMontant($montant) . ".";
+                $pdo->commit();
+                $message = "Caisse ouverte avec un fond initial de " . formatMontant($montant) . ".";
+            } else {
+                $pdo->prepare("
+                    UPDATE caisse_sessions
+                    SET statut = 'Ouverte', date_fermeture = NULL, montant_fermeture = NULL,
+                        solde_theorique = NULL, ecart = NULL, note = NULL
+                    WHERE id = ?
+                ")->execute([(int)$existante['id']]);
+                if ($montant > 0) {
+                    $pdo->prepare("
+                        INSERT INTO caisse_mouvements (session_id, utilisateur_id, type, montant, libelle, reference)
+                        VALUES (?, ?, 'Encaissement', ?, 'Ajout à la caisse lors de la réouverture', NULL)
+                    ")->execute([(int)$existante['id'], $userId, $montant]);
+                }
+                $pdo->commit();
+                $message = "La caisse existante a été reprise.";
+                if ($montant > 0) {
+                    $message .= " Ajout de " . formatMontant($montant) . " enregistré.";
+                }
             }
         }
     }
@@ -64,7 +92,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $libelle   = trim($_POST['libelle'] ?? '');
         $reference = trim($_POST['reference'] ?? '');
 
-        if ($sessionId <= 0 || $montant <= 0 || $libelle === '') {
+        $stmtCaisseActive = $pdo->prepare("
+            SELECT id FROM caisse_sessions
+            WHERE id = ? AND succursale_id = ? AND statut = 'Ouverte'
+        ");
+        $stmtCaisseActive->execute([$sessionId, $filtreSucc]);
+        if ($sessionId <= 0 || !$stmtCaisseActive->fetch()) {
+            $erreur = "La caisse n'est pas ouverte pour ce point de vente.";
+        } elseif ($montant <= 0 || $libelle === '') {
             $erreur = "Renseignez le montant et le libellé.";
         } elseif (!in_array($type, ['Encaissement','Decaissement'], true)) {
             $erreur = "Type de mouvement invalide.";
@@ -210,25 +245,24 @@ $historique = $historique->fetchAll();
                 </form>
             </div>
 
-            <?php if (!$sessionOuverte): ?>
+            <?php if (!$sessionOuverte || $sessionOuverte['statut'] !== 'Ouverte'): ?>
 
-                <!-- Caisse fermée : ouverture -->
+                <!-- Ouverture ou reprise de la caisse existante -->
                 <section class="mx-auto max-w-lg rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
                     <div class="mb-5 text-center">
-                        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 text-3xl">🔒</div>
-                        <h2 class="mt-4 text-lg font-bold text-slate-900">Aucune caisse ouverte</h2>
-                        <p class="mt-1 text-sm text-slate-500">Ouvrez une caisse pour commencer à encaisser.</p>
+                        <h2 class="mt-4 text-lg font-bold text-slate-900"><?= $sessionOuverte ? 'Caisse fermée' : 'Aucune caisse créée' ?></h2>
+                        <p class="mt-1 text-sm text-slate-500"><?= $sessionOuverte ? 'Reprenez la caisse existante pour conserver son solde et ses opérations.' : 'Créez la caisse de ce point de vente.' ?></p>
                     </div>
                     <form method="POST" class="space-y-4">
                         <input type="hidden" name="action" value="ouvrir">
                         <input type="hidden" name="succursale_id" value="<?= $filtreSucc ?>">
                         <div>
-                            <label class="mb-1 block text-sm font-semibold">Fond de caisse d'ouverture (<?= h($devise) ?>)</label>
+                            <label class="mb-1 block text-sm font-semibold"><?= $sessionOuverte ? 'Ajout à la caisse (facultatif)' : 'Fond initial de caisse' ?> (<?= h($devise) ?>)</label>
                             <input type="number" name="montant_ouverture" step="0.01" min="0" value="0" required
                                    class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-green-500 outline-none">
                         </div>
                         <button class="w-full rounded-xl bg-green-700 px-5 py-3 text-sm font-bold text-white hover:bg-green-800">
-                            Ouvrir la caisse
+                            <?= $sessionOuverte ? 'Reprendre la caisse' : 'Créer la caisse' ?>
                         </button>
                     </form>
                 </section>
@@ -317,10 +351,10 @@ $historique = $historique->fetchAll();
                     <div class="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm xl:col-span-2">
                         <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
                             <div>
-                                <h3 class="font-bold text-slate-900">Mouvements de la session</h3>
+                                <h3 class="font-bold text-slate-900">Détail des opérations</h3>
                                 <p class="mt-1 text-xs text-slate-400"><?= count($mouvements) ?> mouvement(s)</p>
                             </div>
-                            <span class="rounded-lg bg-green-50 px-3 py-1.5 text-xs font-semibold text-green-700">Session #<?= (int)$sessionOuverte['id'] ?></span>
+                            <span class="rounded-lg bg-green-50 px-3 py-1.5 text-xs font-semibold text-green-700">Caisse #<?= (int)$sessionOuverte['id'] ?></span>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full min-w-[600px] text-left text-sm">
