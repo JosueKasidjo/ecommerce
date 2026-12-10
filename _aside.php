@@ -78,6 +78,11 @@ $classesLienNav = static function (string $fichier) use ($pageCourante): string 
             <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="19" r="1.2"/><circle cx="18" cy="19" r="1.2"/></svg>
             Vente directe
         </a>
+        <a href="vente_gros.php" class="<?= $classesLienNav('vente_gros.php') ?>" <?= $pageCourante === 'vente_gros.php' ? 'aria-current="page"' : '' ?>>
+            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="19" r="1.2"/><circle cx="18" cy="19" r="1.2"/></svg>
+            Vente en gros
+        </a>
+
         <?php if (!$accesRestreint): ?>
             <a href="clients.php" class="<?= $classesLienNav('clients.php') ?>" <?= $pageCourante === 'clients.php' ? 'aria-current="page"' : '' ?>>
                 <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5a6.5 6.5 0 0 1 13 0V20M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14a5 5 0 0 1 3.5 4.8V20"/></svg>

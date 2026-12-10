@@ -72,6 +72,16 @@ $chiffreAffaires = (float)$pdo->query("
       $condSucc
 ")->fetchColumn();
 
+$beneficeEstime = (float)$pdo->query("
+    SELECT COALESCE(SUM((dc.prix_unitaire - pr.prix_achat) * dc.quantite), 0)
+    FROM details_commande dc
+    INNER JOIN commandes c ON c.id = dc.commande_id
+    INNER JOIN produits pr ON pr.id = dc.produit_id
+    WHERE c.statut = 'Livree'
+      AND DATE(c.date_commande) BETWEEN '$dateDebut' AND '$dateFin'
+      $condSucc
+")->fetchColumn();
+
 $totalDepenses = (float)$pdo->query("
     SELECT COALESCE(SUM(montant),0)
     FROM depenses d
@@ -363,6 +373,21 @@ if (isset($_GET['export'])) {
                 </div>
             </section>
 
+            <section class="mb-7 flex flex-col gap-4 rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+                        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M16 8.5c-.7-.7-1.8-1-3.3-1-1.7 0-2.7.7-2.7 1.8 0 2.9 6.3 1 6.3 4.2 0 1.2-1.2 2-3.1 2-1.4 0-2.6-.4-3.4-1.2M12 5.5v13"/></svg>
+                    </span>
+                    <div>
+                        <h2 class="font-bold text-slate-900">Bénéfice estimé sur les ventes livrées</h2>
+                        <p class="mt-1 text-xs text-slate-500">Prix de vente − prix d'achat actuel, selon la période et le point de vente sélectionnés.</p>
+                    </div>
+                </div>
+                <p class="text-2xl font-extrabold <?= $beneficeEstime >= 0 ? 'text-emerald-700' : 'text-red-600' ?>">
+                    <?= h(formatMontant($beneficeEstime)) ?>
+                </p>
+            </section>
+
             <!-- Ventes par succursale + catégorie -->
             <section class="mb-7 grid grid-cols-1 gap-6 xl:grid-cols-2">
 
@@ -372,7 +397,7 @@ if (isset($_GET['export'])) {
                             <h3 class="font-bold text-slate-900">Ventes par point de vente</h3>
                             <p class="mt-1 text-xs text-slate-400"><?= count($ventesParSucc) ?> établissement(s)</p>
                         </div>
-                        <a href="?<?= http_build_query(array_merge($_GET, ['export'=>'succursales'])) ?>" class="rounded-lg bg-slate-900 px-3 py-2 text-xs font-bold text-white hover:bg-slate-700">⬇ CSV</a>
+                        <a href="?<?= http_build_query(array_merge($_GET, ['export'=>'succursales'])) ?>" class="rounded-lg bg-slate-900 px-3 py-2 text-xs font-bold text-white hover:bg-slate-700">CSV</a>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-sm">
@@ -437,7 +462,7 @@ if (isset($_GET['export'])) {
                 <div class="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
                     <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
                         <h3 class="font-bold text-slate-900">Top 10 produits vendus</h3>
-                        <a href="?<?= http_build_query(array_merge($_GET, ['export'=>'produits'])) ?>" class="rounded-lg bg-slate-900 px-3 py-2 text-xs font-bold text-white hover:bg-slate-700">⬇ CSV</a>
+                        <a href="?<?= http_build_query(array_merge($_GET, ['export'=>'produits'])) ?>" class="rounded-lg bg-slate-900 px-3 py-2 text-xs font-bold text-white hover:bg-slate-700">CSV</a>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-sm">
@@ -468,7 +493,7 @@ if (isset($_GET['export'])) {
                 <div class="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
                     <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
                         <h3 class="font-bold text-slate-900">Top 10 clients</h3>
-                        <a href="?<?= http_build_query(array_merge($_GET, ['export'=>'clients'])) ?>" class="rounded-lg bg-slate-900 px-3 py-2 text-xs font-bold text-white hover:bg-slate-700">⬇ CSV</a>
+                        <a href="?<?= http_build_query(array_merge($_GET, ['export'=>'clients'])) ?>" class="rounded-lg bg-slate-900 px-3 py-2 text-xs font-bold text-white hover:bg-slate-700">CSV</a>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-sm">
@@ -504,7 +529,7 @@ if (isset($_GET['export'])) {
                 <div class="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
                     <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
                         <h3 class="font-bold text-slate-900">Dépenses par catégorie</h3>
-                        <a href="?<?= http_build_query(array_merge($_GET, ['export'=>'depenses'])) ?>" class="rounded-lg bg-slate-900 px-3 py-2 text-xs font-bold text-white hover:bg-slate-700">⬇ CSV</a>
+                        <a href="?<?= http_build_query(array_merge($_GET, ['export'=>'depenses'])) ?>" class="rounded-lg bg-slate-900 px-3 py-2 text-xs font-bold text-white hover:bg-slate-700">CSV</a>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-sm">
