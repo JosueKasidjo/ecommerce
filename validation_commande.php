@@ -1,6 +1,7 @@
 
 <?php
 require_once __DIR__ . "/config.php";
+require_once __DIR__ . "/push_notifications.php";
 
 // Vérifier la connexion du client
 if (!isset($_SESSION["id_client"])) {
@@ -351,6 +352,28 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             // Valider toutes les opérations
             $pdo->commit();
+
+            pushRunSafely(static function () use ($pdo, $succursaleId, $numero_commande, $id_client, $produits_verifies): void {
+                pushNotifyBranch(
+                    $pdo,
+                    $succursaleId,
+                    'Nouvelle commande',
+                    'Commande ' . $numero_commande . ' reçue.',
+                    'commandes.php',
+                    'commande-' . $numero_commande
+                );
+                pushNotifyClient(
+                    $pdo,
+                    $id_client,
+                    'Commande confirmée',
+                    'Votre commande ' . $numero_commande . ' a bien été reçue.',
+                    'mes_commandes.php',
+                    'commande-client-' . $numero_commande
+                );
+                foreach ($produits_verifies as $produit) {
+                    pushCheckLowStock($pdo, (int)$produit['id'], $succursaleId);
+                }
+            }, 'nouvelle commande ' . $numero_commande);
 
             // Vider le panier après confirmation
             unset($_SESSION["panier"]);

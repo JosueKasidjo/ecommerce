@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/push_notifications.php';
 if (!isset($_SESSION['id_utilisateur'])) { header('Location: login.php'); exit; }
 
 $nomUtilisateur  = $_SESSION['nom'] ?? 'Administrateur';
@@ -183,6 +184,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'vendr
             }
 
             $pdo->commit();
+
+            pushRunSafely(static function () use ($pdo, $succId, $numero, $total, $lignesValides): void {
+                pushNotifyBranch(
+                    $pdo,
+                    $succId,
+                    'Nouvelle vente directe',
+                    'Vente ' . $numero . ' enregistrée pour ' . formatMontant($total) . '.',
+                    'commandes.php',
+                    'vente-directe-' . $numero
+                );
+                foreach ($lignesValides as $ligne) {
+                    pushCheckLowStock($pdo, (int)$ligne['produit_id'], $succId);
+                }
+            }, 'vente directe ' . $numero);
 
             $message = "Vente $numero enregistrée avec succès (" . formatMontant($total) . ").";
             if ($sessionCaisseId > 0) {

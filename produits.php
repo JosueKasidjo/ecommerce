@@ -4,6 +4,7 @@ ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
 session_start();
+require_once __DIR__ . '/push_notifications.php';
 
 if (!isset($_SESSION["id_utilisateur"])) {
     header("Location: login.php");
@@ -195,6 +196,10 @@ try {
 
                         $pdo->commit();
                         $message = "Le produit a été ajouté avec succès.";
+                        pushRunSafely(
+                            static fn() => pushCheckLowStock($pdo, $nouveauProduitId, 0),
+                            'stock initial du produit ' . $nouveauProduitId
+                        );
                     } else {
                         $pdo->beginTransaction();
 
@@ -267,6 +272,10 @@ try {
 
                         $pdo->commit();
                         $message = "Le produit a été modifié avec succès.";
+                        pushRunSafely(
+                            static fn() => pushCheckLowStock($pdo, $id, 0),
+                            'mise à jour du stock du produit ' . $id
+                        );
 
                         if ($nouvellePhoto && $anciennePhoto && is_file(__DIR__ . "/" . $anciennePhoto)) {
                             @unlink(__DIR__ . "/" . $anciennePhoto);

@@ -283,6 +283,8 @@ $nomBoutique = 'NEXIA';
 <html lang="fr">
 <head>
     <link rel="stylesheet" href="scrollbar.css">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#15803d">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e_index($nomBoutique) ?> - Accueil</title>

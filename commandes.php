@@ -1,6 +1,7 @@
 
 <?php
 require_once __DIR__ . "/config.php";
+require_once __DIR__ . "/push_notifications.php";
 
 // Protection administrateur
 if (!isset($_SESSION["id_utilisateur"])) {
@@ -80,13 +81,21 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         } else {
 
             try {
+                $sqlCommandeAvant = "
+                    SELECT client_id, numero_commande, statut
+                    FROM commandes
+                    WHERE id = ?
+                " . ($accesRestreint ? " AND succursale_id = ?" : "");
+                $commandeAvantStmt = $pdo->prepare($sqlCommandeAvant);
+                $paramsCommandeAvant = [$idCommande];
                 if ($accesRestreint) {
-                    $verification = $pdo->prepare("SELECT COUNT(*) FROM commandes WHERE id = ? AND succursale_id = ?");
-                    $verification->execute([$idCommande, $succursaleUtilisateurId]);
-                    if ((int)$verification->fetchColumn() === 0) {
-                        $message = "Commande introuvable ou non accessible.";
-                        $typeMessage = "error";
-                    }
+                    $paramsCommandeAvant[] = $succursaleUtilisateurId;
+                }
+                $commandeAvantStmt->execute($paramsCommandeAvant);
+                $commandeAvant = $commandeAvantStmt->fetch(PDO::FETCH_ASSOC);
+                if (!$commandeAvant) {
+                    $message = "Commande introuvable ou non accessible.";
+                    $typeMessage = "error";
                 }
 
                 if ($message === "") {
@@ -102,6 +111,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     }
                     $update->execute($parametresUpdate);
                     $message = "Le statut de la commande a été modifié avec succès.";
+                    if ($commandeAvant['statut'] !== $nouveauStatut) {
+                        pushRunSafely(
+                            static fn() => pushNotifyClient(
+                                $pdo,
+                                (int)$commandeAvant['client_id'],
+                                'Statut de commande mis à jour',
+                                'La commande ' . $commandeAvant['numero_commande'] . ' est maintenant « ' . $nouveauStatut . ' ».',
+                                'mes_commandes.php',
+                                'statut-commande-' . $idCommande
+                            ),
+                            'changement de statut de la commande ' . $idCommande
+                        );
+                    }
                 }
 
             } catch (PDOException $e) {

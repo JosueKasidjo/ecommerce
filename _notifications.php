@@ -1,5 +1,17 @@
 <div id="zoneNotifications" class="fixed right-4 top-4 z-[80] flex w-[calc(100%-2rem)] max-w-sm flex-col gap-3" aria-live="polite" aria-relevant="additions text"></div>
 
+<?php if (!empty($_SESSION['id_utilisateur']) || !empty($_SESSION['id_client'])): ?>
+<section id="pushControls" class="fixed bottom-4 right-4 z-[80] w-[calc(100%-2rem)] max-w-sm rounded-xl border border-slate-200 bg-white p-3 shadow-lg" aria-label="Notifications de l'appareil">
+    <div class="flex items-center justify-between gap-3">
+        <p id="pushStatus" class="text-xs text-slate-600" role="status">Vérification des notifications…</p>
+        <div class="flex shrink-0 gap-2">
+            <button type="button" id="pushTest" class="hidden rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Tester</button>
+            <button type="button" id="pushToggle" class="rounded-lg bg-green-700 px-3 py-2 text-xs font-semibold text-white hover:bg-green-800">Activer</button>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
+
 <template id="modeleNotification">
     <div class="app-notification" role="status">
         <span class="app-notification-message"></span>

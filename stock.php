@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/push_notifications.php';
 if (!isset($_SESSION['id_utilisateur'])) { header('Location: login.php'); exit; }
 
 $nomUtilisateur  = $_SESSION['nom'] ?? 'Administrateur';
@@ -35,6 +36,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'maj_s
             $pdo->prepare("UPDATE stocks SET seuil_alerte = ? WHERE produit_id = ?")->execute([$seuil, $produitId]);
         }
         $message = "Seuil d'alerte mis à jour.";
+        pushRunSafely(
+            static fn() => pushCheckLowStock($pdo, $produitId, $succId),
+            'mise à jour du seuil du produit ' . $produitId
+        );
     } catch (PDOException $e) {
         $erreur = "Erreur : " . $e->getMessage();
     }
@@ -92,6 +97,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'ajust
 
             $pdo->commit();
             $message = "Stock ajusté : $signe$quantite unité(s).";
+            pushRunSafely(
+                static fn() => pushCheckLowStock($pdo, $produitId, $succId),
+                'ajustement du stock du produit ' . $produitId
+            );
         } catch (Throwable $e) {
             $pdo->rollBack();
             $erreur = $e->getMessage();

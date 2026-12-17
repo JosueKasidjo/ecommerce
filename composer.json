@@ -1,0 +1,10 @@
+{
+    "name": "josuekasidjo/ecommerce",
+    "description": "Application e-commerce en PHP avec notifications Web Push",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.1",
+        "minishlink/web-push": "^9.0"
+    }
+}

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/push_notifications.php';
 if (!isset($_SESSION['id_utilisateur'])) { header('Location: login.php'); exit; }
 
 $nomUtilisateur  = $_SESSION['nom'] ?? 'Administrateur';
@@ -48,6 +49,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'trans
 
             $pdo->commit();
             $message = "Transfert $numero enregistré : $quantite unité(s) affectée(s).";
+            pushRunSafely(static function () use ($pdo, $succId, $produitId, $quantite, $numero): void {
+                $stmtProduit = $pdo->prepare('SELECT nom_produit FROM produits WHERE id = ?');
+                $stmtProduit->execute([$produitId]);
+                $nomProduit = (string)($stmtProduit->fetchColumn() ?: 'Produit');
+                pushNotifyBranch(
+                    $pdo,
+                    $succId,
+                    'Transfert de stock reçu',
+                    $quantite . ' unité(s) de ' . $nomProduit . ' transférée(s) (' . $numero . ').',
+                    'transferts_stock.php',
+                    'transfert-' . $numero
+                );
+                pushCheckLowStock($pdo, $produitId, succursaleCentraleId());
+                pushCheckLowStock($pdo, $produitId, $succId);
+            }, 'transfert ' . $numero);
         } catch (Throwable $e) {
             $pdo->rollBack();
             $erreur = $e->getMessage();

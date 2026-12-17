@@ -176,6 +176,29 @@ try {
             ON DELETE SET NULL ON UPDATE CASCADE
     ) ENGINE=InnoDB";
 
+    $tables[] = "CREATE TABLE IF NOT EXISTS push_subscriptions (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        endpoint_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+        endpoint TEXT NOT NULL,
+        p256dh VARCHAR(255) NOT NULL,
+        auth_token VARCHAR(255) NOT NULL,
+        owner_type ENUM('user','client') NOT NULL,
+        owner_id INT NOT NULL,
+        branch_id INT NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        UNIQUE KEY uq_push_endpoint_hash (endpoint_hash),
+        KEY idx_push_owner (owner_type, owner_id),
+        KEY idx_push_branch (branch_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+
+    $tables[] = "CREATE TABLE IF NOT EXISTS push_stock_alerts (
+        scope_key VARCHAR(32) NOT NULL,
+        product_id INT NOT NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (scope_key, product_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+
     foreach ($tables as $sql) {
         $pdo->exec($sql);
     }
@@ -264,7 +287,8 @@ try {
             </div>
             <p class="note">
                 Les tables créées sont : utilisateurs, categories, produits, stocks,
-                clients, commandes, details_commande, paiements et mouvements_stock.
+                clients, commandes, details_commande, paiements, mouvements_stock
+                et les tables de notifications système.
             </p>
             <p class="note">
                 Prochaine étape : créez le compte administrateur, puis supprimez
