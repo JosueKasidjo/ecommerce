@@ -319,5 +319,6 @@ function couleurStatut($statut) {
     &copy; <?= date("Y") ?> MaBoutique - Tous droits réservés.
 </footer>
 
+<?php include __DIR__ . '/_notifications.php'; ?>
 </body>
 </html>

@@ -499,9 +499,6 @@ $ventesRecentes = $stmtVentesRecentes->fetchAll();
         </div>
     </main>
 </div>
-
-<?php include __DIR__ . '/_notifications.php'; ?>
-
 <script>
 const stockParSucc = <?= json_encode($stockParSucc, JSON_NUMERIC_CHECK) ?>;
 const SUCC_CENTRALE = <?= (int)$succursaleCentraleId ?>;

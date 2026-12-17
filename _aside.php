@@ -136,3 +136,4 @@ $classesLienNav = static function (string $fichier) use ($pageCourante): string 
         <a href="logout.php" class="text-xs text-red-200">Déconnexion</a>
     </div>
 </aside>
+<?php include __DIR__ . '/_notifications.php'; ?>

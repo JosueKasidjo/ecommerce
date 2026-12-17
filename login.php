@@ -280,5 +280,6 @@ try {
             </section>
         </div>
     </main>
+    <?php include __DIR__ . '/_notifications.php'; ?>
 </body>
 </html>

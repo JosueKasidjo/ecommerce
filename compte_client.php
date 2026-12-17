@@ -397,5 +397,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 </main>
 
+<?php include __DIR__ . '/_notifications.php'; ?>
 </body>
 </html>

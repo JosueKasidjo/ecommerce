@@ -377,5 +377,6 @@ $parCategorie = $pdo->query("
         </div>
     </main>
 </div>
+<?php include __DIR__ . '/_notifications.php'; ?>
 </body>
 </html>

@@ -319,5 +319,6 @@ if (!function_exists("h")) {
     &copy; <?= date("Y") ?> MaBoutique - Tous droits réservés.
 </footer>
 
+<?php include __DIR__ . '/_notifications.php'; ?>
 </body>
 </html>

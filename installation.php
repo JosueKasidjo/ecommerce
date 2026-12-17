@@ -91,6 +91,19 @@ try {
         date_creation TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     ) ENGINE=InnoDB";
 
+    $tables[] = "CREATE TABLE IF NOT EXISTS favoris (
+        client_id INT NOT NULL,
+        produit_id INT NOT NULL,
+        date_creation TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (client_id, produit_id),
+        CONSTRAINT fk_favoris_clients
+            FOREIGN KEY (client_id) REFERENCES clients(id)
+            ON DELETE CASCADE ON UPDATE CASCADE,
+        CONSTRAINT fk_favoris_produits
+            FOREIGN KEY (produit_id) REFERENCES produits(id)
+            ON DELETE CASCADE ON UPDATE CASCADE
+    ) ENGINE=InnoDB";
+
     $tables[] = "CREATE TABLE IF NOT EXISTS commandes (
         id INT AUTO_INCREMENT PRIMARY KEY,
         numero_commande VARCHAR(50) NOT NULL UNIQUE,
@@ -188,7 +201,7 @@ try {
         NOT NULL DEFAULT 'Administrateur'
     ");
 
-    $message = "La base de données « ecommerce » et ses 9 tables ont été créées avec succès.";
+    $message = "La base de données « ecommerce » et ses tables ont été créées avec succès.";
 } catch (PDOException $e) {
     $erreur = "Erreur pendant l'installation : " . $e->getMessage();
 }
@@ -268,5 +281,6 @@ try {
             </p>
         <?php endif; ?>
     </main>
+    <?php include __DIR__ . '/_notifications.php'; ?>
 </body>
 </html>

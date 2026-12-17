@@ -200,5 +200,6 @@ $totalTTC = $totalHT + $montantTVA;
     </div>
 
 </div>
+<?php include __DIR__ . '/_notifications.php'; ?>
 </body>
 </html>
